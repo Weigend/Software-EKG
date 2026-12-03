@@ -14,7 +14,7 @@ three, below the line, read public data sets that have nothing to do with softwa
 | --- | --- | --- |
 | [EKG Collector Logs](#ekg-collector-logs) | an external Collector | the CSV files it wrote |
 | [Prometheus Data](#prometheus-data) | a Prometheus server | its HTTP API |
-| [OWID COVID-19 Data](#owid-covid-19-data) | Our World in Data | a CSV file downloaded from its catalog |
+| [OWID COVID-19 Data](#owid-covid-19-data) | Our World in Data | a downloaded CSV file: daily values to March 2023 or weekly values to today |
 | [Binance Market Data](#binance-market-data) | `data.binance.vision`, the public archive of Binance | downloaded ZIP files of trades |
 | [Yahoo Finance Market Data](#yahoo-finance-market-data) | Yahoo Finance | directories written by a script that uses the Python library `yfinance` |
 
@@ -136,16 +136,27 @@ markets, and they are a quick way to try the charts without a system to measure.
 ### OWID COVID-19 Data
 
 **Where the data comes from.** From [Our World in Data](https://ourworldindata.org/coronavirus),
-which publishes its COVID-19 data set as one CSV file. The header of the dialog names the file
-and opens it in the browser:
+which publishes its COVID-19 data set as CSV files. The header of the dialog names two of them
+and opens them in the browser:
 
-```text
-https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv
-```
+| File | Values | For |
+| --- | --- | --- |
+| `https://raw.githubusercontent.com/owid/covid-19-data/master/public/data/owid-covid-data-old.csv` | daily, 1 January 2020 to 7 March 2023, from Johns Hopkins University; 73 MB | the course of the waves |
+| `https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv` | weekly, up to today, from the WHO | the time after March 2023 |
 
-Download the file and select it. The importer also reads the classic file of the data set,
-`owid-covid-data.csv`, as the GitHub repository `owid/covid-19-data` has it, and both files
-compressed as `.csv.gz`. It finds the columns by their names.
+The two differ because of a change at OWID: on 8 March 2023 it replaced the whole series, back to
+2020, with the weekly counts of the WHO
+([owid/covid-19-data#2784](https://github.com/owid/covid-19-data/issues/2784)). In the weekly
+file `new_cases` and `new_deaths` have the sum of a week on one day and 0 on the other six; the
+importer does not store the zeros, so a chart shows one spike a week, and the `_smoothed` metrics
+move in steps. The daily counts are kept in `owid-covid-data-old.csv`. Tests, positive rate and
+the other metrics are in both files; `positive_rate` is a fraction in the daily file (0.058) and
+a percentage in the weekly file (5.98).
+
+Download a file and select it. The importer also reads `owid-covid-data.csv`, the last file of
+the GitHub repository `owid/covid-19-data` (weekly values, to August 2024), and every file
+compressed as `.csv.gz`. It finds the columns by their names, so the order of the columns and the
+name of the country column (`location` or `country`) do not matter.
 
 ![The dialog of the OWID importer](../images/importer-owid-dialog.png)
 
